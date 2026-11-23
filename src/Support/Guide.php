@@ -116,6 +116,14 @@ class Guide
                 'principle' => 'Das Board kontrolliert und gibt frei. Umgesetzt wird in der Organisation.',
                 'lessons' => ['regelkreis', 'betriebssystem'],
             ],
+            'meeting_weekly' => [
+                'eyebrow' => 'Wochenrunde',
+                'title' => 'Ausrichten, nicht entscheiden',
+                'lead' => 'Die Wochenrunde bringt alle der Einheit auf denselben Stand: Was ist los, was zählt diese Woche, wo braucht jemand Hilfe? Auch Signale und Beschlüsse des Lenkungsausschusses kommen hier an.',
+                'why' => 'Wer weiß, was diese Woche zählt, braucht weniger Abstimmung. Hilfegesuche, die laut ausgesprochen werden, lösen sich oft schon in der Runde. Was zwischen den Einheiten klemmt, gehört in den Lenkungsausschuss.',
+                'principle' => 'Hilfe statt Macht: Wer Hilfe braucht, sagt es – wer helfen kann, meldet sich.',
+                'lessons' => ['hilfe_statt_macht', 'regelkreis'],
+            ],
             'meeting_generic' => [
                 'eyebrow' => 'Sitzung',
                 'title' => 'Themen klären, Ergebnisse festhalten',

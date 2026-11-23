@@ -96,10 +96,10 @@ trait HandlesMeetingChildren
                 'linked_object_id' => ['type' => 'integer', 'description' => 'Optional: ID des verknüpften Objekts.'],
                 'kind' => ['type' => 'string', 'description' => 'Art des Punkts, abhängig vom Gremientyp (Format, siehe management-book.committees.GET id=… → format). '
                     . 'Lenkungsausschuss: regulation (Standard), info. Strategiemeeting: assessment (Standortbestimmung, Standard), direction (Richtungsfrage), info. '
-                    . 'Board: report (Standard), approval (Vorlage zur Freigabe), info. Sonstige: topic, info. info = ohne Leitfaden, zählt nicht in die Erfolgsmessung.'],
-                'goal' => ['type' => 'string', 'description' => 'Leitfaden-Spalte, je Format: LA 1 „Was wollten wir erreichen?“ · Strategiemeeting „Richtungsfrage“ · Board „Antrag/Vorlage“ · Sonstige „Ziel des Punkts“.'],
-                'observation' => ['type' => 'string', 'description' => 'Leitfaden-Spalte, je Format: LA 2 „Was beobachten wir tatsächlich?“ · Strategiemeeting „Ausgangslage“ · Board „Bericht/Lage“ · Sonstige „Ausgangslage“.'],
-                'obstacle' => ['type' => 'string', 'description' => 'Leitfaden-Spalte, je Format: LA 3 „Was hindert euch momentan?“ · Board „Risiko/Abweichung“ · im Strategiemeeting nicht genutzt.'],
+                    . 'Board: report (Standard), approval (Vorlage zur Freigabe), info. Wochenrunde: update (Lage & Woche, Standard), help (Wo brauche ich Hilfe?), info. Sonstige: topic, info. info = ohne Leitfaden, zählt nicht in die Erfolgsmessung.'],
+                'goal' => ['type' => 'string', 'description' => 'Leitfaden-Spalte, je Format: LA 1 „Was wollten wir erreichen?“ · Strategiemeeting „Richtungsfrage“ · Board „Antrag/Vorlage“ · Wochenrunde „Diese Woche – was zählt, wo brauche ich Hilfe?“ · Sonstige „Ziel des Punkts“.'],
+                'observation' => ['type' => 'string', 'description' => 'Leitfaden-Spalte, je Format: LA 2 „Was beobachten wir tatsächlich?“ · Strategiemeeting „Ausgangslage“ · Board „Bericht/Lage“ · Wochenrunde „Lage – was ist los, was ist aufgekommen?“ · Sonstige „Ausgangslage“.'],
+                'obstacle' => ['type' => 'string', 'description' => 'Leitfaden-Spalte, je Format: LA 3 „Was hindert euch momentan?“ · Board „Risiko/Abweichung“ · im Strategiemeeting und in der Wochenrunde nicht genutzt.'],
                 'local_solution' => ['type' => 'string', 'description' => 'Nur Lenkungsausschuss: 4a – Was kann der verantwortliche Bereich selbst lösen?'],
                 'system_support' => ['type' => 'string', 'description' => 'Nur Lenkungsausschuss: 4b – Wobei braucht der Bereich Unterstützung des Gesamtsystems?'],
                 'organization_entity_id' => ['type' => 'integer', 'description' => 'Optional: einbringende Einheit als Knoten der Organisation (lose).'],
@@ -109,6 +109,7 @@ trait HandlesMeetingChildren
                     . 'LA (Handlungsfähigkeit): blockers_removed, priorities_clearer, conflicts_decided, responsibilities_clear, resources_available, unit_self_reliant. '
                     . 'Strategiemeeting (Richtungsklarheit): direction_clear, priorities_set, trade_offs_named, book_updated, communication_planned. '
                     . 'Board (Entscheidungsklarheit): situation_understood, risks_assessed, approvals_given, conditions_with_deadline, followup_clear. '
+                    . 'Wochenrunde (Ausrichtung): week_priorities_clear, help_requests_taken, blockers_named. '
                     . 'Sonstige: topic_clarified, next_steps_clear, responsibilities_clear.'],
             ] + $owner,
             'document' => [
@@ -126,8 +127,8 @@ trait HandlesMeetingChildren
                 'text' => ['type' => 'string', 'description' => 'Beschlusstext.'],
                 'kind' => ['type' => 'string', 'description' => 'Art des Beschlusses, abhängig vom Gremientyp (Format). '
                     . 'Lenkungsausschuss: measure (Maßnahme, Standard), return_to_unit (zurück an den Bereich), escalation, frame (Entscheidungsrahmen einer Einheit – die Einheit ist die des Agendapunkts), strategy_topic (Annahme der Strategie trägt nicht → Thema fürs Strategiemeeting). Ein Beschluss zu einem Punkt aus einem Signal meldet sich automatisch beim Signal zurück. '
-                    . 'Strategiemeeting: direction (Richtungsentscheidung, Standard), objective (Ziel), guardrail (Leitplanke), focus_area (Fokusraum). '
-                    . 'Board: approval (Freigabe, Standard), condition (Auflage), rejection (Ablehnung). Sonstige: decision, task.'],
+                    . 'Strategiemeeting: direction (Richtungsentscheidung, Standard), objective (Ziel), guardrail (Leitplanke), focus_area (Fokusraum), measure (Maßnahme, z. B. Workshop oder Abstimmungstermin). '
+                    . 'Board: approval (Freigabe, Standard), condition (Auflage), rejection (Ablehnung). Wochenrunde: agreement (Absprache, Standard), task (Aufgabe). Sonstige: decision, task.'],
                 'status' => ['type' => 'string', 'enum' => DecisionStatus::values(), 'description' => 'open (offen, Default), implemented (umgesetzt), discarded (verworfen). Frei setzbar.'],
                 'agenda_item_id' => ['type' => 'integer', 'description' => 'Optional: Agenda-Punkt derselben Sitzung (null löst die Zuordnung).'],
                 'due_date' => ['type' => 'string', 'description' => 'Fälligkeit (YYYY-MM-DD).'],
@@ -203,6 +204,13 @@ trait HandlesMeetingChildren
             'id' => ['type' => 'integer', 'description' => 'ID (ERFORDERLICH).'],
             'team_id' => ['type' => 'integer', 'description' => 'Optional: Team-ID (Default: aktuelles Team).'],
         ]);
+        if ($kind === 'agenda_item' || $kind === 'decision') {
+            $props['move_to_meeting_id'] = ['type' => 'integer', 'description' => 'Optional: in eine andere Sitzung verschieben (gleiches Team, sichtbar und schreibbar; auch anderes Gremium/Book). '
+                . 'Arten gelten dann im Format der Zielsitzung: passt die bisherige Art dort nicht, kind im selben Aufruf mitgeben. '
+                . ($kind === 'agenda_item'
+                    ? 'Beschlüsse und Unterlagen des Punkts wandern mit (passt ein Beschluss nicht ins Zielformat, schlägt der Umzug fehl); position = Ende der Ziel-Agenda, sofern nicht angegeben.'
+                    : 'agenda_item_id muss dann zur Zielsitzung gehören; ohne Angabe wird die Zuordnung zum alten Agenda-Punkt gelöst.')];
+        }
         if ($kind === 'document') {
             $props['remove_context_file_ids'] = ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'Optional: IDs von ContextFiles, deren Verknüpfung zur Unterlage entfernt wird (die Datei selbst bleibt erhalten).'];
         }
@@ -622,7 +630,19 @@ trait HandlesMeetingChildren
             if ($required && array_key_exists($required, $arguments) && trim((string) $arguments[$required]) === '') {
                 return ToolResult::error('VALIDATION_ERROR', "{$required} darf nicht leer sein.");
             }
-            if ($message = $this->validateChildInput($kind, $arguments, $item, $this->formatForMeeting($item->meeting_id))) {
+            // Verschieben in eine andere Sitzung: Ziel sichtbar und schreibbar, Arten gelten im Zielformat
+            $target = null;
+            if (in_array($kind, ['agenda_item', 'decision'], true) && ! empty($arguments['move_to_meeting_id'])
+                && (int) $arguments['move_to_meeting_id'] !== (int) $item->meeting_id) {
+                $target = $this->findMeeting((int) $arguments['move_to_meeting_id'], $team);
+                if (! $target || ! $this->visibleMeetingIds($team, $context)->whereKey($target->id)->exists()) {
+                    return ToolResult::error('NOT_FOUND', 'Zielsitzung (move_to_meeting_id) nicht gefunden.');
+                }
+                if ($denied = $this->authorizeModel($context, 'update', $target, 'Sitzung')) {
+                    return $denied;
+                }
+            }
+            if ($message = $this->validateChildInput($kind, $arguments, $item, $this->formatForMeeting($target?->id ?? $item->meeting_id))) {
                 return ToolResult::error('VALIDATION_ERROR', $message);
             }
             $addIds = $kind === 'document' ? (array) ($arguments['context_file_ids'] ?? []) : [];
@@ -631,6 +651,9 @@ trait HandlesMeetingChildren
             }
 
             $fields = $this->normalizeChildFields(array_intersect_key($arguments, array_flip($cfg['fields'])));
+            if ($target) {
+                return $this->moveChild($kind, $item, $target, $fields);
+            }
             if ($fields !== []) {
                 $item->update($fields);
             }
@@ -649,11 +672,40 @@ trait HandlesMeetingChildren
             ]);
         } catch (\InvalidArgumentException $e) {
             return ToolResult::error('VALIDATION_ERROR', $e->getMessage());
+        } catch (\Platform\ManagementBook\Exceptions\ManagementBookException $e) {
+            return ToolResult::error($e->errorCode, $e->getMessage());
         } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
             return ToolResult::error('VALIDATION_ERROR', 'Dieser Teilnehmer ist der Sitzung bereits zugeordnet.');
         } catch (\Throwable $e) {
             return ToolResult::error('EXECUTION_ERROR', 'Fehler beim Aktualisieren: ' . $e->getMessage());
         }
+    }
+
+    /** Agenda-Punkt oder Beschluss samt übrigen Feldern in die Zielsitzung verschieben (MeetingMoveService). */
+    protected function moveChild(string $kind, Model $item, ManagementBookMeeting $target, array $fields): ToolResult
+    {
+        $service = app(\Platform\ManagementBook\Services\MeetingMoveService::class);
+        $from = (int) $item->meeting_id;
+        $label = $this->childConfig($kind)['label'];
+
+        if ($kind === 'agenda_item') {
+            ['item' => $moved, 'decisions' => $decisions, 'documents' => $documents] = $service->moveAgendaItem($item, $target, $fields);
+            $along = array_filter([
+                $decisions ? $decisions . ($decisions === 1 ? ' Beschluss' : ' Beschlüssen') : null,
+                $documents ? $documents . ($documents === 1 ? ' Unterlage' : ' Unterlagen') : null,
+            ]);
+            $message = "{$label} #{$moved->id} von Sitzung #{$from} nach Sitzung #{$target->id} verschoben" . ($along ? ' (mit ' . implode(' und ', $along) . ').' : '.');
+        } else {
+            $moved = $service->moveDecision($item, $target, $fields);
+            $message = "{$label} #{$moved->id} von Sitzung #{$from} nach Sitzung #{$target->id} verschoben"
+                . ($moved->agenda_item_id ? " (zu Agenda-Punkt #{$moved->agenda_item_id})." : '.');
+        }
+
+        return ToolResult::success([
+            $kind => $this->childToArray($kind, $moved),
+            'moved_from_meeting_id' => $from,
+            'message' => $message,
+        ]);
     }
 
     protected function runChildDelete(string $kind, array $arguments, ToolContext $context): ToolResult

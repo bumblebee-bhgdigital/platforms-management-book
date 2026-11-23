@@ -49,6 +49,12 @@ class Committees extends Component
             'cadence' => 'monatlich',
             'description' => 'Regelschleife für das, was zwischen den Einheiten klemmt: Zielkonflikte, geteilte Ressourcen, Prioritäten über Bereichsgrenzen. Lokal vor übergreifend.',
         ],
+        'weekly_meeting' => [
+            'name' => 'Montagsrunde',
+            'type' => 'weekly_meeting',
+            'cadence' => 'wöchentlich (Montag)',
+            'description' => 'Alle der Einheit richten sich auf die Woche aus: was diese Woche zählt, wo jemand Hilfe braucht, was aufgekommen ist (Signale, Beschlüsse des Lenkungsausschusses). Kein Entscheidungsgremium.',
+        ],
     ];
 
     public function openCreate(?string $preset = null, ?int $entityId = null): void
@@ -61,12 +67,11 @@ class Committees extends Component
         if ($entityId && class_exists(\Platform\Organization\Models\OrganizationEntity::class)) {
             $node = \Platform\Organization\Models\OrganizationEntity::find($entityId);
             if ($node) {
-                $name = mb_strtolower($node->name);
                 $this->form = array_merge($this->form, [
                     'entity_id' => $node->id,
                     'name' => $node->name,
                     'description' => (string) $node->description,
-                    'type' => str_contains($name, 'lenkung') ? 'steering_committee' : (str_contains($name, 'strateg') ? 'strategy_meeting' : (str_contains($name, 'board') ? 'board' : 'other')),
+                    'type' => self::guessType((string) $node->name),
                 ]);
             }
         }
@@ -221,11 +226,26 @@ class Committees extends Component
             ->map(fn ($u) => ['value' => $u->id, 'label' => $u->name])->all();
     }
 
+    /** Typ-Vorschlag aus dem Knotennamen (nur Vorbelegung). */
+    public static function guessType(string $name): string
+    {
+        $name = mb_strtolower($name);
+
+        return match (true) {
+            str_contains($name, 'lenkung') => CommitteeType::STEERING_COMMITTEE->value,
+            str_contains($name, 'strateg') => CommitteeType::STRATEGY_MEETING->value,
+            str_contains($name, 'board') => CommitteeType::BOARD->value,
+            str_contains($name, 'montag'), str_contains($name, 'woche'), str_contains($name, 'weekly') => CommitteeType::WEEKLY_MEETING->value,
+            default => CommitteeType::OTHER->value,
+        };
+    }
+
     public static function typeBadge(?CommitteeType $type): string
     {
         return match ($type) {
             CommitteeType::STEERING_COMMITTEE => 'info',
             CommitteeType::STRATEGY_MEETING => 'accent',
+            CommitteeType::WEEKLY_MEETING => 'success',
             default => 'neutral',
         };
     }

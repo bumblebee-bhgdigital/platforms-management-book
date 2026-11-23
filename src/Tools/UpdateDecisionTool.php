@@ -19,7 +19,7 @@ class UpdateDecisionTool implements ToolContract, ToolMetadataContract
 
     public function getDescription(): string
     {
-        return 'PUT /management-book/decisions/{id} - Ändert einen Beschluss (z. B. status=implemented/discarded, Verantwortlicher, Fälligkeit). Pflicht: id. Nicht übergebene Felder bleiben unverändert. kind wird gegen das Format des Gremientyps geprüft.';
+        return 'PUT /management-book/decisions/{id} - Ändert einen Beschluss (z. B. status=implemented/discarded, Verantwortlicher, Fälligkeit). Pflicht: id. Nicht übergebene Felder bleiben unverändert. kind wird gegen das Format des Gremientyps geprüft. Mit move_to_meeting_id in eine andere Sitzung verschieben (Art gilt im Zielformat; agenda_item_id muss zur Zielsitzung gehören, sonst wird die Zuordnung gelöst).';
     }
 
     public function getSchema(): array

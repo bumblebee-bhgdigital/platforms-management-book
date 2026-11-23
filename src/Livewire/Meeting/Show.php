@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Platform\ManagementBook\Enums\DecisionStatus;
 use Platform\ManagementBook\Enums\MeetingStatus;
+use Platform\ManagementBook\Exceptions\ManagementBookException;
 use Platform\ManagementBook\Formats\CommitteeFormat;
 use Platform\ManagementBook\Models\ManagementBookAgendaItem;
 use Platform\ManagementBook\Models\ManagementBookDecision;
@@ -15,6 +16,7 @@ use Platform\ManagementBook\Models\ManagementBookDocument;
 use Platform\ManagementBook\Models\ManagementBookMeeting;
 use Platform\ManagementBook\Models\ManagementBookMeetingAttendee;
 use Platform\ManagementBook\Services\CommitteeNodeService;
+use Platform\ManagementBook\Services\MeetingMoveService;
 use Platform\ManagementBook\Models\ManagementBookMinutes;
 use Platform\Organization\Models\OrganizationEntity;
 
@@ -35,6 +37,7 @@ class Show extends Component
     public bool $showMinutes = false;
     public bool $showDocument = false;
     public bool $showTime = false;
+    public bool $showMove = false;
 
     public ?int $editingItemId = null;
     public ?int $editingDecisionId = null;
@@ -47,6 +50,9 @@ class Show extends Component
     public array $minutesForm = ['content' => ''];
     public array $documentForm = ['title' => '', 'type' => '', 'agenda_item_id' => null];
     public array $timeForm = ['minutes' => 60, 'work_date' => '', 'note' => ''];
+    public array $moveForm = ['type' => null, 'id' => null, 'title' => '', 'meeting_id' => null, 'kind' => null];
+    /** @var array<int, array{value:int,label:string}> */
+    public array $moveTargets = [];
 
     public function mount(ManagementBookMeeting $meeting): void
     {
@@ -289,6 +295,77 @@ class Show extends Component
     public function deleteDecision(int $decisionId): void
     {
         $this->child(ManagementBookDecision::class, $decisionId)->delete();
+    }
+
+    // ── Verschieben in andere Sitzung ────────────────────────
+
+    /** Agenda-Punkt (mit Beschlüssen und Unterlagen) oder Beschluss in eine andere Sitzung des Books verschieben. */
+    public function openMove(string $type, int $id): void
+    {
+        $this->authorizeEdit();
+        $type = $type === 'decision' ? 'decision' : 'agenda_item';
+        $model = $this->child($type === 'decision' ? ManagementBookDecision::class : ManagementBookAgendaItem::class, $id);
+        $format = $this->format();
+        $this->moveTargets = app(MeetingMoveService::class)->targets($this->meeting, Auth::user())
+            ->map(fn (ManagementBookMeeting $m) => ['value' => $m->id, 'label' => MeetingMoveService::label($m)])->all();
+        $this->moveForm = [
+            'type' => $type,
+            'id' => $model->id,
+            'title' => $type === 'decision' ? \Illuminate\Support\Str::limit((string) $model->text, 80) : $model->title,
+            'meeting_id' => null,
+            'kind' => $model->kind ?: ($type === 'decision' ? $format->defaultDecisionKind() : $format->defaultAgendaKind()),
+        ];
+        $this->resetValidation();
+        $this->showMove = true;
+    }
+
+    /** Zielsitzung gewählt: passt die Art dort nicht, Standard-Art des Zielformats vorschlagen. */
+    public function updatedMoveForm($value, $key): void
+    {
+        if ($key !== 'meeting_id' || ! ($target = $this->moveTarget())) {
+            return;
+        }
+        $to = CommitteeFormat::for($target->committee?->type);
+        $kinds = $this->moveForm['type'] === 'decision' ? $to->decisionKinds() : $to->agendaKinds();
+        if (! isset($kinds[$this->moveForm['kind'] ?? ''])) {
+            $this->moveForm['kind'] = (string) array_key_first($kinds);
+        }
+    }
+
+    protected function moveTarget(): ?ManagementBookMeeting
+    {
+        $id = (int) ($this->moveForm['meeting_id'] ?? 0);
+
+        return $id ? ManagementBookMeeting::where('team_id', $this->meeting->team_id)->with('committee')->find($id) : null;
+    }
+
+    public function saveMove(): void
+    {
+        $this->authorizeEdit();
+        $this->validate([
+            'moveForm.meeting_id' => 'required|integer',
+            'moveForm.kind' => 'nullable|string|max:40',
+        ], [], ['moveForm.meeting_id' => 'Zielsitzung']);
+        $target = $this->moveTarget();
+        if (! $target || ! Gate::allows('update', $target)) {
+            $this->addError('moveForm.meeting_id', 'Zielsitzung nicht gefunden oder kein Schreibrecht.');
+
+            return;
+        }
+        $service = app(MeetingMoveService::class);
+        $attributes = ['kind' => $this->moveForm['kind'] ?: null];
+        try {
+            if ($this->moveForm['type'] === 'decision') {
+                $service->moveDecision($this->child(ManagementBookDecision::class, (int) $this->moveForm['id']), $target, $attributes);
+            } else {
+                $service->moveAgendaItem($this->child(ManagementBookAgendaItem::class, (int) $this->moveForm['id']), $target, $attributes);
+            }
+        } catch (ManagementBookException $e) {
+            $this->addError('moveForm.meeting_id', $e->getMessage());
+
+            return;
+        }
+        $this->showMove = false;
     }
 
     // ── Teilnehmer ───────────────────────────────────────────
@@ -555,8 +632,22 @@ class Show extends Component
             'userOptions' => $this->teamUsers($meeting->team_id),
             'entityOptions' => OrganizationEntity::where('team_id', $teamId)->orderBy('name')->limit(300)->get(['id', 'name'])
                 ->map(fn ($e) => ['value' => $e->id, 'label' => $e->name])->all(),
+            'moveKindOptions' => $this->moveKindOptions(),
             'itemOptions' => $items->map(fn ($i, $k) => ['value' => $i->id, 'label' => ($k + 1) . '. ' . $i->title])->values()->all(),
         ])->layout('platform::layouts.app');
+    }
+
+    /** Arten im Format der gewählten Zielsitzung (Verschieben-Dialog). */
+    protected function moveKindOptions(): array
+    {
+        $target = $this->showMove ? $this->moveTarget() : null;
+        if (! $target) {
+            return [];
+        }
+        $to = CommitteeFormat::for($target->committee?->type);
+        $kinds = $this->moveForm['type'] === 'decision' ? $to->decisionKinds() : $to->agendaKinds();
+
+        return array_map(fn ($v, $l) => ['value' => $v, 'label' => $l], array_keys($kinds), $kinds);
     }
 
     protected function teamUsers(int $teamId): array

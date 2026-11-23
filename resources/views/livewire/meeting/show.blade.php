@@ -161,6 +161,7 @@
                                     @if($canEdit)
                                         <div class="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                                             <button type="button" wire:click="openDecision({{ $d->id }})" class="text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]" title="Bearbeiten">@svg('heroicon-o-pencil-square', 'w-4 h-4')</button>
+                                            <button type="button" wire:click="openMove('decision', {{ $d->id }})" class="text-[color:var(--nx-muted)] hover:text-[color:var(--nx-text)]" title="In andere Sitzung verschieben">@svg('heroicon-o-arrow-right-circle', 'w-4 h-4')</button>
                                             <button type="button" wire:click="deleteDecision({{ $d->id }})" wire:confirm="Beschluss löschen?" class="text-[color:var(--nx-muted)] hover:text-[color:var(--nx-danger)]" title="Löschen">@svg('heroicon-o-trash', 'w-4 h-4')</button>
                                         </div>
                                     @endif

@@ -8,6 +8,7 @@ enum CommitteeType: string
     case STEERING_COMMITTEE = 'steering_committee';
     case STRATEGY_MEETING = 'strategy_meeting';
     case BOARD = 'board';
+    case WEEKLY_MEETING = 'weekly_meeting';
     case OTHER = 'other';
 
     public function label(): string
@@ -16,6 +17,7 @@ enum CommitteeType: string
             self::STEERING_COMMITTEE => 'Lenkungsausschuss',
             self::STRATEGY_MEETING => 'Strategie-Meeting',
             self::BOARD => 'Board',
+            self::WEEKLY_MEETING => 'Wochenrunde',
             self::OTHER => 'Sonstiges',
         };
     }

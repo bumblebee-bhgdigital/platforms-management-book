@@ -136,3 +136,31 @@
         </div>
     </x-slot>
 </x-nx-modal>
+
+<x-nx-modal wire:model="showMove" size="md">
+    <x-slot name="header">In andere Sitzung verschieben</x-slot>
+    <div class="space-y-4">
+        <p class="m-0 text-sm leading-relaxed text-[color:var(--nx-muted)]">
+            <span class="font-medium text-[color:var(--nx-text)]">{{ $moveForm['title'] ?? '' }}</span><br>
+            @if(($moveForm['type'] ?? null) === 'decision')
+                Der Beschluss wandert in die gewählte Sitzung. Die Zuordnung zum Agenda-Punkt dieser Sitzung wird gelöst.
+            @else
+                Der Punkt kommt ans Ende der Agenda der gewählten Sitzung. Seine Beschlüsse und Unterlagen wandern mit.
+            @endif
+        </p>
+        @if($moveTargets === [])
+            <p class="m-0 text-sm text-[color:var(--nx-faint)]">Keine andere Sitzung in diesem Book, in die du schreiben darfst.</p>
+        @else
+            <x-nx-input-select name="moveForm.meeting_id" label="Zielsitzung" :options="$moveTargets" nullable="true" nullLabel="– wählen –" wire:model.live="moveForm.meeting_id" required />
+            @if($moveKindOptions !== [])
+                <x-nx-input-select name="moveForm.kind" label="Art im Format der Zielsitzung" :options="$moveKindOptions" wire:model="moveForm.kind" />
+            @endif
+        @endif
+    </div>
+    <x-slot name="footer">
+        <div class="flex justify-end gap-3">
+            <x-nx-button variant="ghost" wire:click="$set('showMove', false)">Abbrechen</x-nx-button>
+            <x-nx-button variant="primary" wire:click="saveMove">Verschieben</x-nx-button>
+        </div>
+    </x-slot>
+</x-nx-modal>

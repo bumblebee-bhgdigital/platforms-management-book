@@ -28,7 +28,7 @@ class CreateCommitteeTool implements ToolContract, ToolMetadataContract
             . 'Pflicht: management_book_id und ENTWEDER organization_entity_id (bestehender Gremien-Knoten, Typ „Board / Gremium“; frei, d. h. noch kein Gremium) '
             . 'ODER create_node {name, parent_entity_id?, description?} – legt den Knoten an (Default-Parent: Container „Governance“ unter der Einheit des Books, wird bei Bedarf angelegt). '
             . 'Nicht doppelt anlegen: vorhandene Gremien-Knoten findest du mit organization.entities.GET. '
-            . 'Optional: type (steering_committee: Regulation/vier Fragen, strategy_meeting: Richtung, board: Kontrolle & Freigabe, other), cadence, status, responsible_agent_id, signal_set_id, '
+            . 'Optional: type (steering_committee: Regulation/vier Fragen, strategy_meeting: Richtung, board: Kontrolle & Freigabe, weekly_meeting: Wochenrunde/Ausrichtung, other), cadence, status, responsible_agent_id, signal_set_id, '
             . 'members[] (schreibt Beziehungen am Knoten, siehe Schema). Ohne eingerichtete Organisation (kein Knoten-Typ „Board / Gremium“) genügt name.';
     }
 

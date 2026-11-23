@@ -37,13 +37,14 @@
                 <div class="space-y-1">
                     <h3 class="m-0 text-base font-semibold text-[color:var(--nx-text)]">Noch keine Gremien</h3>
                     <p class="m-0 max-w-2xl text-sm leading-relaxed text-[color:var(--nx-muted)]">
-                        Die meisten Books starten mit zwei Gremien. Wähle einen Vorschlag – Name, Typ, Rhythmus und Zweck sind vorbelegt und lassen sich vor dem Anlegen anpassen.
+                        Die meisten Books starten mit zwei Gremien, oft ergänzt um eine Wochenrunde. Wähle einen Vorschlag – Name, Typ, Rhythmus und Zweck sind vorbelegt und lassen sich vor dem Anlegen anpassen.
                     </p>
                 </div>
-                <div class="grid gap-3 md:grid-cols-2">
+                <div class="grid gap-3 md:grid-cols-3">
                     @foreach([
                         'strategy_meeting' => ['icon' => 'heroicon-o-light-bulb', 'title' => 'Strategiemeeting GF anlegen', 'text' => 'Die Geschäftsführung klärt Grundsatzfragen und gibt die Richtung. Typisch halbjährlich.'],
                         'steering_committee' => ['icon' => 'heroicon-o-adjustments-horizontal', 'title' => 'Lenkungsausschuss anlegen', 'text' => 'Reguliert, was zwischen den Einheiten klemmt – lokal vor übergreifend. Typisch monatlich.'],
+                        'weekly_meeting' => ['icon' => 'heroicon-o-calendar-days', 'title' => 'Montagsrunde anlegen', 'text' => 'Alle der Einheit richten sich auf die Woche aus: was zählt, wo Hilfe gebraucht wird, was aufgekommen ist. Typisch wöchentlich.'],
                     ] as $key => $p)
                         @if($canEdit)
                             <button type="button" wire:click="openCreate('{{ $key }}')"

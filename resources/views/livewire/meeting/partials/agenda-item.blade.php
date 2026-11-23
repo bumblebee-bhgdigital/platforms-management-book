@@ -48,6 +48,7 @@
                         <button type="button" wire:click="moveItem({{ $item->id }}, 1)" class="rounded p-1 text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]" title="Nach unten">@svg('heroicon-o-arrow-down', 'w-4 h-4')</button>
                     @endunless
                     <button type="button" wire:click="openItem({{ $item->id }})" class="rounded p-1 text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]" title="Bearbeiten">@svg('heroicon-o-pencil-square', 'w-4 h-4')</button>
+                    <button type="button" wire:click="openMove('agenda_item', {{ $item->id }})" class="rounded p-1 text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]" title="In andere Sitzung verschieben">@svg('heroicon-o-arrow-right-circle', 'w-4 h-4')</button>
                     <button type="button" wire:click="deleteItem({{ $item->id }})" wire:confirm="Agenda-Punkt löschen?" class="rounded p-1 text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)] hover:text-[color:var(--nx-danger)]" title="Löschen">@svg('heroicon-o-trash', 'w-4 h-4')</button>
                 </div>
             @endif

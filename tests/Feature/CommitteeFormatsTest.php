@@ -11,6 +11,7 @@ use Platform\ManagementBook\Formats\CommitteeFormat;
 use Platform\ManagementBook\Formats\GenericFormat;
 use Platform\ManagementBook\Formats\SteeringCommitteeFormat;
 use Platform\ManagementBook\Formats\StrategyMeetingFormat;
+use Platform\ManagementBook\Formats\WeeklyMeetingFormat;
 use Platform\ManagementBook\Models\ManagementBookCommittee;
 use Platform\ManagementBook\Models\ManagementBookMeeting;
 use Platform\ManagementBook\Organization\ManagementBookEntityLinkProvider;
@@ -55,6 +56,7 @@ class CommitteeFormatsTest extends TestCase
         $this->assertInstanceOf(SteeringCommitteeFormat::class, CommitteeType::STEERING_COMMITTEE->format());
         $this->assertInstanceOf(StrategyMeetingFormat::class, CommitteeType::STRATEGY_MEETING->format());
         $this->assertInstanceOf(BoardFormat::class, CommitteeType::BOARD->format());
+        $this->assertInstanceOf(WeeklyMeetingFormat::class, CommitteeType::WEEKLY_MEETING->format());
         $this->assertInstanceOf(GenericFormat::class, CommitteeType::OTHER->format());
         $this->assertInstanceOf(GenericFormat::class, CommitteeFormat::for(null));
 
@@ -70,7 +72,10 @@ class CommitteeFormatsTest extends TestCase
         $this->assertFalse($st->measuresCapability());
         $this->assertSame(['observation', 'goal'], array_keys($st->agendaFields()));
         $this->assertNull($st->validateDecisionKind('focus_area'));
-        $this->assertStringContainsString('direction, objective, guardrail, focus_area', (string) $st->validateDecisionKind('measure'));
+        $this->assertStringContainsString('direction, objective, guardrail, focus_area, measure', (string) $st->validateDecisionKind('escalation'));
+        $this->assertNull($st->validateDecisionKind('measure'), 'Strategiemeeting darf Maßnahmen festhalten (17.11.: Workshop, Abstimmungstermin)');
+        $this->assertSame('direction', $st->defaultDecisionKind());
+        $this->assertSame('measure', array_key_last($st->decisionKinds()));
         $this->assertNotNull($st->validateAgendaKind('regulation'));
         $this->assertNotNull($st->validateChecks(['blockers_removed']));
 
@@ -85,6 +90,69 @@ class CommitteeFormatsTest extends TestCase
 
         $this->assertArrayHasKey('agenda_kinds', $st->toArray());
         $this->assertSame('Fokusraum', CommitteeFormat::anyDecisionKindLabel('focus_area'));
+    }
+
+    public function test_weekly_meeting_format(): void
+    {
+        $this->assertSame('Wochenrunde', CommitteeType::WEEKLY_MEETING->label());
+        $this->assertSame('weekly_meeting', CommitteeType::WEEKLY_MEETING->value);
+        $this->assertCount(count(CommitteeType::cases()), CommitteeFormat::all());
+
+        $w = new WeeklyMeetingFormat();
+        $this->assertSame('Ausrichtung', $w->name());
+        $this->assertFalse($w->measuresCapability());
+        $this->assertSame(['update', 'help', 'info'], array_keys($w->agendaKinds()));
+        $this->assertSame('update', $w->defaultAgendaKind());
+        $this->assertSame('Wo brauche ich Hilfe?', $w->agendaKindLabel('help'));
+        $this->assertSame(['agreement' => 'Absprache', 'task' => 'Aufgabe'], $w->decisionKinds());
+        $this->assertSame('agreement', $w->defaultDecisionKind());
+        $this->assertSame(['observation', 'goal'], array_keys($w->agendaFields()));
+        $this->assertSame(['week_priorities_clear', 'help_requests_taken', 'blockers_named'], array_keys($w->outcomeChecks()));
+        $this->assertNotNull($w->validateDecisionKind('measure'));
+        $this->assertNotNull($w->validateChecks(['blockers_removed']));
+        $this->assertNull($w->stance());
+        $this->assertNotNull($w->flow('planned'));
+        $this->assertSame('Ausrichten, nicht entscheiden', \Platform\ManagementBook\Support\Guide::for($w->guideArea())['title']);
+        $this->assertSame('weekly_meeting', $w->toArray()['key']);
+        $this->assertSame('Absprache', CommitteeFormat::anyDecisionKindLabel('agreement'));
+
+        // Typ-Vorschlag aus dem Knotennamen
+        $guess = [\Platform\ManagementBook\Livewire\Book\Committees::class, 'guessType'];
+        $this->assertSame('weekly_meeting', $guess('Montagsrunde Vertrieb'));
+        $this->assertSame('weekly_meeting', $guess('Wochenrunde'));
+        $this->assertSame('weekly_meeting', $guess('Weekly Sync'));
+        $this->assertSame('steering_committee', $guess('Lenkungsausschuss'));
+        $this->assertSame('other', $guess('Beirat'));
+        $this->assertSame('success', \Platform\ManagementBook\Livewire\Book\Committees::typeBadge(CommitteeType::WEEKLY_MEETING));
+        $this->assertSame('weekly_meeting', \Platform\ManagementBook\Livewire\Book\Committees::PRESETS['weekly_meeting']['type']);
+    }
+
+    public function test_weekly_meeting_pages_and_tools(): void
+    {
+        $s = $this->seedBook();
+        $weekly = ManagementBookCommittee::create(['team_id' => $s['teamId'], 'management_book_id' => $s['book']->id, 'name' => 'Montagsrunde', 'type' => 'weekly_meeting', 'cadence' => 'wöchentlich (Montag)', 'created_by' => $s['user']->id]);
+        $meeting = ManagementBookMeeting::create(['team_id' => $s['teamId'], 'committee_id' => $weekly->id, 'title' => 'Montagsrunde KW 48', 'scheduled_at' => now()->addDays(2)]);
+        $ctx = new ToolContext($s['user'], $s['team']);
+        $run = fn (string $cls, array $args) => (new ('\\Platform\\ManagementBook\\Tools\\' . $cls)())->execute($args, $ctx);
+
+        $r = $run('CreateAgendaItemTool', ['meeting_id' => $meeting->id, 'title' => 'Auslieferung Donnerstag', 'kind' => 'help', 'outcome_checks' => ['help_requests_taken']]);
+        $this->assertTrue($r->success, json_encode($r));
+        $this->assertSame('Wo brauche ich Hilfe?', $r->data['agenda_item']['kind_label']);
+        $this->assertFalse($run('CreateAgendaItemTool', ['meeting_id' => $meeting->id, 'title' => 'X', 'kind' => 'regulation'])->success);
+        $r = $run('CreateDecisionTool', ['meeting_id' => $meeting->id, 'text' => 'Anna und Ben helfen Freitag beim Abbau']);
+        $this->assertSame('agreement', $r->data['decision']['kind']);
+        $r = $run('ListCommitteesTool', ['id' => $weekly->id]);
+        $this->assertSame('Ausrichtung', $r->data['committee']['format']['name']);
+        $r = $run('UpdateCommitteeTool', ['id' => $weekly->id, 'type' => 'weekly_meeting']);
+        $this->assertTrue($r->success, json_encode($r));
+
+        $this->get(route('management-book.meetings.show', $meeting))->assertOk()
+            ->assertSee('Format Ausrichtung')->assertSee('Lage – was ist los, was ist aufgekommen?')->assertSee('Ausrichten, nicht entscheiden')
+            ->assertDontSee('Haltung im LA')->assertDontSee('Was hindert euch momentan?');
+        $this->get(route('management-book.committees.show', $weekly))->assertOk()
+            ->assertSee('Format: Ausrichtung')->assertSee('Wochenprioritäten und Hilfegesuche gehören hierher');
+        $this->get(route('management-book.books.show', $s['book']) . '?tab=committees')->assertOk()
+            ->assertSee('Montagsrunde')->assertSee('Wochenrunde');
     }
 
     public function test_tools_validate_kind_and_checks_per_format(): void
@@ -114,7 +182,10 @@ class CommitteeFormatsTest extends TestCase
         $this->assertSame('assessment', $r->data['agenda_item']['kind']);
 
         // Beschlüsse
-        $this->assertFalse($run('CreateDecisionTool', ['meeting_id' => $sMeeting->id, 'text' => 'Maßnahme', 'kind' => 'measure'])->success);
+        $this->assertFalse($run('CreateDecisionTool', ['meeting_id' => $sMeeting->id, 'text' => 'Eskalation', 'kind' => 'escalation'])->success);
+        $r = $run('CreateDecisionTool', ['meeting_id' => $sMeeting->id, 'text' => 'Strategieworkshop mit den Führungskräften', 'kind' => 'measure']);
+        $this->assertTrue($r->success, json_encode($r));
+        $this->assertSame('Maßnahme', $r->data['decision']['kind_label']);
         $r = $run('CreateDecisionTool', ['meeting_id' => $sMeeting->id, 'text' => 'Szenarioplanung', 'kind' => 'direction']);
         $this->assertTrue($r->success, json_encode($r));
         $this->assertSame('Richtungsentscheidung', $r->data['decision']['kind_label']);

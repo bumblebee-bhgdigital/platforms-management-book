@@ -86,7 +86,7 @@ trait HandlesCommittees
     {
         return [
             'name' => ['type' => 'string', 'description' => 'Name des Gremiums. Liegt am Organisations-Knoten – beim Ändern wird der Knoten umbenannt.'],
-            'type' => ['type' => 'string', 'enum' => CommitteeType::values(), 'description' => 'Typ: steering_committee (Lenkungsausschuss), strategy_meeting (Strategie-Meeting), board (Board), other (Sonstiges). Bestimmt das Format.'],
+            'type' => ['type' => 'string', 'enum' => CommitteeType::values(), 'description' => 'Typ: steering_committee (Lenkungsausschuss), strategy_meeting (Strategie-Meeting), board (Board), weekly_meeting (Wochenrunde: Ausrichtung aller der Einheit, kein Entscheidungsgremium), other (Sonstiges). Bestimmt das Format.'],
             'description' => ['type' => 'string', 'description' => 'Zweck des Gremiums. Liegt am Organisations-Knoten – beim Ändern wird die Knoten-Beschreibung geändert.'],
             'cadence' => ['type' => 'string', 'description' => 'Rhythmus als Freitext/Info, z. B. "monatlich". Keine Ablauflogik.'],
             'responsible_agent_id' => ['type' => 'integer', 'description' => 'Verantwortlicher Agent (User-ID eines Agent-Users), der das Gremium vorbereitet.'],

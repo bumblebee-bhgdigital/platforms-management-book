@@ -227,6 +227,7 @@ abstract class CommitteeFormat
             CommitteeType::STEERING_COMMITTEE => new SteeringCommitteeFormat(),
             CommitteeType::STRATEGY_MEETING => new StrategyMeetingFormat(),
             CommitteeType::BOARD => new BoardFormat(),
+            CommitteeType::WEEKLY_MEETING => new WeeklyMeetingFormat(),
             default => new GenericFormat(),
         };
     }

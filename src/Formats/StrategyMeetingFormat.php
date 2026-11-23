@@ -7,7 +7,8 @@ use Platform\ManagementBook\Enums\CommitteeType;
 /**
  * Strategiemeeting: gibt die Richtung (Regelkreis Station 1). Standortbestimmung und Richtungsfragen statt
  * Regulation; Ergebnisse sind Richtungsentscheidungen, Ziele, Leitplanken und Fokusräume, die ins Book gehören.
- * Erfolg = Richtungsklarheit, nicht Handlungsfähigkeit.
+ * Erfolg = Richtungsklarheit, nicht Handlungsfähigkeit. Konkrete Maßnahmen (z. B. Workshop, Abstimmungstermin) sind als
+ * Beschlussart möglich, bleiben aber nachrangig – Standard ist die Richtungsentscheidung.
  */
 class StrategyMeetingFormat extends CommitteeFormat
 {
@@ -38,7 +39,7 @@ class StrategyMeetingFormat extends CommitteeFormat
 
     public function decisionKinds(): array
     {
-        return ['direction' => 'Richtungsentscheidung', 'objective' => 'Ziel', 'guardrail' => 'Leitplanke', 'focus_area' => 'Fokusraum'];
+        return ['direction' => 'Richtungsentscheidung', 'objective' => 'Ziel', 'guardrail' => 'Leitplanke', 'focus_area' => 'Fokusraum', 'measure' => 'Maßnahme'];
     }
 
     public function agendaFields(): array
@@ -75,7 +76,7 @@ class StrategyMeetingFormat extends CommitteeFormat
     {
         return [
             'agenda_intro' => 'Im Strategiemeeting geht es um Richtung, nicht um den Alltag: Wo stehen wir, was zeichnet sich ab, und welche Richtungsfragen entscheiden wir heute? Was zwischen den Einheiten klemmt, gehört in den Lenkungsausschuss.',
-            'decision_intro' => 'Ergebnisse sind Richtungsentscheidungen, Ziele, Leitplanken und Fokusräume. Was entschieden ist, gehört ins Management Book – sonst bleibt es eine Folie.',
+            'decision_intro' => 'Ergebnisse sind Richtungsentscheidungen, Ziele, Leitplanken und Fokusräume – und wo vereinbart konkrete Maßnahmen (z. B. ein Workshop). Was entschieden ist, gehört ins Management Book – sonst bleibt es eine Folie.',
             'empty_agenda' => '„Kundenbeziehung – die Organisation steht, beim Kunden kommt zu wenig an. Machen wir die Kundenbeziehung zum eigenen Fokusraum?“',
             'unguided' => 'ohne Einordnung – aufklappen, Ausgangslage und Richtungsfrage festhalten',
             'guide_title' => 'Einordnung – Ausgangslage und Richtungsfrage',

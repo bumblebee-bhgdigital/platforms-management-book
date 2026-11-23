@@ -45,6 +45,7 @@
                 'steering_committee' => 'Eskalieren, wenn andere Einheiten, gemeinsame Ressourcen oder strategische Prioritäten betroffen sind – sonst lokal lösen.',
                 'strategy_meeting' => 'Richtungsfragen, Zielbild, Fokusräume und Leitplanken gehören hierher. Umsetzung und Konflikte zwischen den Einheiten gehören in den Lenkungsausschuss.',
                 'board' => 'Bericht, Kontrolle und Freigaben gehören hierher. Operative Regulation gehört in den Lenkungsausschuss, Richtungsfragen ins Strategiemeeting.',
+                'weekly_meeting' => 'Lage, Wochenprioritäten und Hilfegesuche gehören hierher. Regulation zwischen Einheiten gehört in den Lenkungsausschuss, Richtungsfragen ins Strategiemeeting, Freigaben ins Board.',
                 default => null,
             };
             $roleHelp = [
@@ -306,7 +307,7 @@
                             <p class="m-0 text-sm leading-relaxed text-[color:var(--nx-muted)]">{{ $sorter }}</p>
                         </div>
                     @endif
-                    @include('management-book::livewire.partials.guide-rail', ['area' => $isSteering ? 'committee' : (in_array($format->guideArea(), ['meeting_strategy', 'meeting_board'], true) ? $format->guideArea() : 'committees')])
+                    @include('management-book::livewire.partials.guide-rail', ['area' => $isSteering ? 'committee' : (in_array($format->guideArea(), ['meeting_strategy', 'meeting_board', 'meeting_weekly'], true) ? $format->guideArea() : 'committees')])
                 </div>
             </div>
         </div>
