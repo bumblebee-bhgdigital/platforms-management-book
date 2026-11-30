@@ -8,7 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Route;
+use Platform\Core\Contracts\BriefsMeetings;
 use Platform\Core\Contracts\HasDisplayName;
+use Platform\Core\Contracts\MeetingHost;
+use Platform\Core\Support\MeetingBriefing;
 use Platform\ManagementBook\Enums\CommitteeStatus;
 use Platform\ManagementBook\Enums\CommitteeType;
 use Symfony\Component\Uid\UuidV7;
@@ -20,7 +24,7 @@ use Symfony\Component\Uid\UuidV7;
  *
  * @property-read string $uuid
  */
-class ManagementBookCommittee extends Model implements HasDisplayName
+class ManagementBookCommittee extends Model implements BriefsMeetings, HasDisplayName, MeetingHost
 {
     /** Morph-Alias (z. B. für Slides-Decks, die lose an einem Gremium hängen). */
     public const MORPH_ALIAS = 'management_book_committee';
@@ -147,6 +151,60 @@ class ManagementBookCommittee extends Model implements HasDisplayName
     public function getDisplayName(): ?string
     {
         return $this->name;
+    }
+
+    // ── Meeting-Host (Core-Vertrag) ────────────────────────────────────────────
+    // Das Gremium beschreibt sich selbst gegenüber Meetings, die an ihm hängen.
+    // gathering kennt nur den Vertrag, nie dieses Modell.
+
+    public function meetingHostIcon(): ?string
+    {
+        return 'user-group';
+    }
+
+    public function meetingHostUrl(): ?string
+    {
+        return Route::has('management-book.committees.show')
+            ? route('management-book.committees.show', $this)
+            : null;
+    }
+
+    public function meetingHostTypeLabel(): ?string
+    {
+        return 'Gremium';
+    }
+
+    /**
+     * Anforderung an Meetings dieses Gremiums (abrufbar, nicht kopiert): der Leitfaden
+     * des Gremientyps. Kommt aus dem Format (src/Formats) — die eine Quelle, die auch
+     * die Agenda/Seite speist; hier nur gelesen, nicht dupliziert. Für jeden Gremientyp
+     * korrekt (Lenkungsausschuss „vier Fragen", Board, Strategie, Wochenrunde …).
+     */
+    public function meetingBriefing(): ?MeetingBriefing
+    {
+        $format = $this->format();
+
+        $points = [];
+        foreach ($format->agendaFields() as $field) {
+            $label = trim((string) ($field['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+            $no = trim((string) ($field['no'] ?? ''));
+            $points[] = [
+                'label' => $no !== '' ? $no . '. ' . $label : $label,
+                'hint' => trim((string) ($field['placeholder'] ?? '')) ?: null,
+            ];
+        }
+
+        $summary = trim((string) $this->description) ?: $format->summary();
+
+        return new MeetingBriefing(
+            title: $this->type->label() . '-Leitfaden',
+            summary: $summary,
+            points: $points,
+            url: $this->meetingHostUrl(),
+        );
     }
 
     public function scopeStatus(Builder $query, CommitteeStatus|string $status): Builder
