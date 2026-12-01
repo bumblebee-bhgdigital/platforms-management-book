@@ -2,10 +2,12 @@
 
 namespace Platform\ManagementBook\Livewire\Committee;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
+use Platform\Core\Livewire\Concerns\HasPageContext;
 use Platform\ManagementBook\Enums\CommitteeMemberRole;
 use Platform\ManagementBook\Enums\CommitteeStatus;
 use Platform\ManagementBook\Enums\CommitteeType;
@@ -24,6 +26,8 @@ use Platform\Organization\Models\OrganizationEntity;
  */
 class Show extends Component
 {
+    use HasPageContext;
+
     public ManagementBookCommittee $committee;
 
     public bool $showEdit = false;
@@ -41,6 +45,24 @@ class Show extends Component
     {
         Gate::authorize('view', $committee);
         $this->committee = $committee;
+    }
+
+    protected function pageContext(): ?Model
+    {
+        return $this->committee;
+    }
+
+    protected function pageContextOptions(): array
+    {
+        return [
+            'url' => route('management-book.committees.show', $this->committee),
+            'source' => 'management-book.committee.view',
+            // Das Gremium ist MeetingHost — der Meetings-Reiter hängt am Kontext-Panel.
+            // Nur anbieten, wenn gathering installiert ist.
+            'apps' => class_exists(\Platform\Gathering\Terminal\MeetingsPanelApp::class)
+                ? ['meetings' => true]
+                : [],
+        ];
     }
 
     // ── Gremium ──────────────────────────────────────────────
