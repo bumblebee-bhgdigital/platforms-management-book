@@ -109,6 +109,7 @@ class ManagementBookServiceProvider extends ServiceProvider
              */
             PlatformCore::registerModule([
                 'key'        => 'management-book', // Eindeutiger Schlüssel
+                'maturity'   => 'beta',
                 'title'      => 'Management Book', // Anzeige-Name
                 'group'      => 'dev',
                 'routing'    => config('management-book.routing'),
