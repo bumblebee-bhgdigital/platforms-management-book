@@ -36,6 +36,29 @@ class ListMeetingAttendeesTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('meeting_attendees', 'GET');
         $meta['tags'] = ['management-book', 'meetings', 'meeting_attendees', 'get'];
+        $item = ['type' => 'object', 'properties' => [
+            'id' => ['type' => 'integer'],
+            'team_id' => ['type' => 'integer'],
+            'meeting_id' => ['type' => 'integer'],
+            'user_id' => ['type' => ['integer', 'null']],
+            'agent_id' => ['type' => ['integer', 'null']],
+            'organization_entity_id' => ['type' => ['integer', 'null'], 'description' => 'Personen-Knoten (Teilnehmer ohne Plattform-Konto).'],
+            'name' => ['type' => ['string', 'null']],
+            'role' => ['type' => ['string', 'null']],
+            'attended' => ['type' => 'boolean'],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ]];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {attendee}. Sonst Liste {meeting_attendees,total,team_id}.',
+            'properties' => [
+                'meeting_attendees' => ['type' => 'array', 'items' => $item],
+                'attendee' => $item + ['description' => 'Nur bei Abfrage per id.'],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
 
         return $meta;
     }

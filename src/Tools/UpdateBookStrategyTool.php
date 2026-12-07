@@ -132,6 +132,9 @@ class UpdateBookStrategyTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('strategy', 'PUT');
+        $meta = $this->toolMetadata('strategy', 'PUT');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

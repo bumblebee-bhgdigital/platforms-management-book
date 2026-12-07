@@ -78,6 +78,9 @@ class CreateRiskTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->riskMetadata('POST');
+        $meta = $this->riskMetadata('POST');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

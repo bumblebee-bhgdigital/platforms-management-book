@@ -99,6 +99,7 @@ class CreateMilestoneContributionTool implements ToolContract, ToolMetadataContr
         $meta = $this->toolMetadata('milestone_contributions', 'POST');
         $meta['idempotent'] = true;
         $meta['tags'][] = 'okr';
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

@@ -36,6 +36,7 @@ class UpdateMeetingAttendeeTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('meeting_attendees', 'PUT');
         $meta['tags'] = ['management-book', 'meetings', 'meeting_attendees', 'put'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

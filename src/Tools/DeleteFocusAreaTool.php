@@ -66,6 +66,9 @@ class DeleteFocusAreaTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('focus_areas', 'DELETE');
+        $meta = $this->toolMetadata('focus_areas', 'DELETE');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

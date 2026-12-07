@@ -36,6 +36,7 @@ class UpdateAgendaItemTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('agenda_items', 'PUT');
         $meta['tags'] = ['management-book', 'meetings', 'agenda_items', 'put'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

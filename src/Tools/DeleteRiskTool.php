@@ -67,6 +67,9 @@ class DeleteRiskTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->riskMetadata('DELETE');
+        $meta = $this->riskMetadata('DELETE');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

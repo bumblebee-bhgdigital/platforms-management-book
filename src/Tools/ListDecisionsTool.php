@@ -36,6 +36,35 @@ class ListDecisionsTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('decisions', 'GET');
         $meta['tags'] = ['management-book', 'meetings', 'decisions', 'get'];
+        $item = ['type' => 'object', 'properties' => [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'meeting_id' => ['type' => 'integer'],
+            'agenda_item_id' => ['type' => ['integer', 'null']],
+            'text' => ['type' => ['string', 'null']],
+            'kind' => ['type' => ['string', 'null'], 'description' => 'Art je Gremienformat (Standard, wenn leer).'],
+            'kind_label' => ['type' => ['string', 'null']],
+            'status' => ['type' => ['string', 'null'], 'description' => 'open|implemented|discarded.'],
+            'status_label' => ['type' => ['string', 'null']],
+            'owner_user_id' => ['type' => ['integer', 'null']],
+            'owner_agent_id' => ['type' => ['integer', 'null']],
+            'due_date' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'linked_task_id' => ['type' => ['integer', 'null']],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ]];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {decision}. Sonst Liste {decisions,total,team_id}.',
+            'properties' => [
+                'decisions' => ['type' => 'array', 'items' => $item],
+                'decision' => $item + ['description' => 'Nur bei Abfrage per id.'],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
 
         return $meta;
     }

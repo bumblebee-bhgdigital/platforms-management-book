@@ -86,6 +86,9 @@ class UpdateFocusAreaTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('focus_areas', 'PUT');
+        $meta = $this->toolMetadata('focus_areas', 'PUT');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

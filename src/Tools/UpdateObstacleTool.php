@@ -34,6 +34,9 @@ class UpdateObstacleTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('obstacles', 'PUT');
+        $meta = $this->toolMetadata('obstacles', 'PUT');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

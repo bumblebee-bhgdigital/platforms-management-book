@@ -34,6 +34,32 @@ class ListObstaclesTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('obstacles', 'GET');
+        $meta = $this->toolMetadata('obstacles', 'GET');
+        $item = ['type' => 'object', 'properties' => [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'management_book_id' => ['type' => ['integer', 'null']],
+            'focus_area_id' => ['type' => ['integer', 'null']],
+            'title' => ['type' => ['string', 'null']],
+            'description' => ['type' => ['string', 'null']],
+            'central_question' => ['type' => ['string', 'null']],
+            'order' => ['type' => 'integer'],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ]];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {obstacle}. Sonst Liste {obstacles,total,team_id}.',
+            'properties' => [
+                'obstacles' => ['type' => 'array', 'items' => $item],
+                'obstacle' => $item + ['description' => 'Nur bei Abfrage per id.'],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
+
+        return $meta;
     }
 }

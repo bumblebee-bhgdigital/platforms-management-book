@@ -36,6 +36,7 @@ class DeleteDocumentTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('documents', 'DELETE');
         $meta['tags'] = ['management-book', 'meetings', 'documents', 'delete'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

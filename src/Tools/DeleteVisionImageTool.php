@@ -34,6 +34,9 @@ class DeleteVisionImageTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('vision_images', 'DELETE');
+        $meta = $this->toolMetadata('vision_images', 'DELETE');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

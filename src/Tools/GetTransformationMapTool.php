@@ -165,6 +165,57 @@ class GetTransformationMapTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('transformation_map', 'GET');
+        $meta = $this->toolMetadata('transformation_map', 'GET');
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Zeitstrahl der Meilensteine (Waypoints) eines Books.',
+            'properties' => [
+                'book' => ['type' => 'object', 'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'title' => ['type' => 'string'],
+                    'horizon_year' => ['type' => ['integer', 'null']],
+                ]],
+                'waypoints' => ['type' => 'array', 'description' => 'itemToArray je Meilenstein, zusätzlich sequence/focus_area/overdue/contributions_count (und contributions[] bei include_contributions).', 'items' => ['type' => 'object', 'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'title' => ['type' => ['string', 'null']],
+                    'target_year' => ['type' => ['integer', 'null']],
+                    'target_quarter' => ['type' => ['integer', 'null']],
+                    'status' => ['type' => ['string', 'null']],
+                    'sequence' => ['type' => 'integer'],
+                    'focus_area' => ['type' => ['string', 'null']],
+                    'overdue' => ['type' => 'boolean'],
+                    'contributions_count' => ['type' => 'integer'],
+                    'contributions' => ['type' => 'array', 'description' => 'Nur bei include_contributions.', 'items' => ['type' => 'object', 'properties' => [
+                        'contribution_id' => ['type' => 'integer'],
+                        'linkable_type' => ['type' => ['string', 'null']],
+                        'linkable_id' => ['type' => ['integer', 'null']],
+                        'linkable_title' => ['type' => ['string', 'null']],
+                        'weight' => ['type' => ['integer', 'null']],
+                    ]]],
+                ]]],
+                'timeline' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                    'year' => ['type' => 'integer'],
+                    'quarter' => ['type' => ['integer', 'null']],
+                    'waypoint_ids' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                ]]],
+                'undated_waypoint_ids' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                'focus_area_lanes' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'title' => ['type' => ['string', 'null']],
+                    'order' => ['type' => 'integer'],
+                    'waypoint_ids' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                ]]],
+                'summary' => ['type' => 'object', 'properties' => [
+                    'total' => ['type' => 'integer'],
+                    'by_status' => ['type' => 'object', 'description' => 'Anzahl je Status.'],
+                    'reached_percent' => ['type' => ['integer', 'null']],
+                    'next_waypoint_id' => ['type' => ['integer', 'null']],
+                    'overdue_waypoint_ids' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                    'contributions' => ['type' => 'integer'],
+                ]],
+            ],
+        ];
+
+        return $meta;
     }
 }

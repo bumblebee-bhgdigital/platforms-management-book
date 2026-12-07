@@ -36,6 +36,7 @@ class DeleteMinutesTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('minutes', 'DELETE');
         $meta['tags'] = ['management-book', 'meetings', 'minutes', 'delete'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

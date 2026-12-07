@@ -85,6 +85,9 @@ class CreateForecastTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('forecasts', 'POST');
+        $meta = $this->toolMetadata('forecasts', 'POST');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

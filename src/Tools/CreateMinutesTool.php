@@ -36,6 +36,7 @@ class CreateMinutesTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('minutes', 'POST');
         $meta['tags'] = ['management-book', 'meetings', 'minutes', 'post'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

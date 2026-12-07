@@ -141,6 +141,58 @@ class GetBookStrategyTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('strategy', 'GET');
+        $meta = $this->toolMetadata('strategy', 'GET');
+        $doc = ['type' => ['object', 'null'], 'description' => 'Aktives Strategie-Dokument (documentToArray: id, uuid, management_book_id, type, title, version, is_active, valid_from, change_note, content).'];
+        $item = ['type' => 'object', 'description' => 'Strategie-Item (itemToArray).'];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Gesamtbild der Strategie eines Books. content-Felder nur bei include_content (Default true).',
+            'properties' => [
+                'book' => ['type' => 'object', 'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'title' => ['type' => 'string'],
+                    'status' => ['type' => ['string', 'null']],
+                    'horizon_year' => ['type' => ['integer', 'null']],
+                ]],
+                'mission' => $doc,
+                'vision' => $doc,
+                'chapters' => ['type' => 'object', 'description' => 'Weitere Kapitel, je StrategicDocumentType (außer mission/vision): Dokument oder null.'],
+                'forecasts' => ['type' => 'array', 'description' => 'forecastToArray je Forecast, zusätzlich focus_area_ids[].', 'items' => ['type' => 'object', 'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'uuid' => ['type' => 'string'],
+                    'title' => ['type' => ['string', 'null']],
+                    'target_date' => ['type' => ['string', 'null']],
+                    'target_year' => ['type' => ['integer', 'null']],
+                    'current_version' => ['type' => ['integer', 'null']],
+                    'content' => ['type' => ['string', 'null']],
+                    'focus_area_ids' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                ]]],
+                'focus_areas' => ['type' => 'array', 'description' => 'focusAreaToArray je Fokusraum, zusätzlich vision_images/obstacles/milestones.', 'items' => ['type' => 'object', 'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'uuid' => ['type' => 'string'],
+                    'title' => ['type' => ['string', 'null']],
+                    'description' => ['type' => ['string', 'null']],
+                    'order' => ['type' => 'integer'],
+                    'vision_images' => ['type' => 'array', 'items' => $item],
+                    'obstacles' => ['type' => 'array', 'items' => $item],
+                    'milestones' => ['type' => 'array', 'items' => $item],
+                ]]],
+                'transformation_map' => ['type' => 'object', 'properties' => [
+                    'years' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                    'grid' => ['type' => 'object', 'description' => 'Meilensteine je focus_area_id → Jahr → Liste.'],
+                    'no_year' => ['type' => 'object', 'description' => 'Undatierte Meilensteine je focus_area_id.'],
+                ]],
+                'totals' => ['type' => 'object', 'properties' => [
+                    'forecasts' => ['type' => 'integer'],
+                    'focus_areas' => ['type' => 'integer'],
+                    'vision_images' => ['type' => 'integer'],
+                    'obstacles' => ['type' => 'integer'],
+                    'milestones' => ['type' => 'integer'],
+                ]],
+                'hint' => ['type' => 'string', 'description' => 'Optionaler Hinweis (z. B. zu viele Fokusräume).'],
+            ],
+        ];
+
+        return $meta;
     }
 }

@@ -85,6 +85,9 @@ class CreateFocusAreaTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('focus_areas', 'POST');
+        $meta = $this->toolMetadata('focus_areas', 'POST');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

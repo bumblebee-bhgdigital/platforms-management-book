@@ -34,6 +34,38 @@ class ListMilestonesTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('milestones', 'GET');
+        $meta = $this->toolMetadata('milestones', 'GET');
+        $item = ['type' => 'object', 'properties' => [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'management_book_id' => ['type' => ['integer', 'null']],
+            'focus_area_id' => ['type' => ['integer', 'null']],
+            'title' => ['type' => ['string', 'null']],
+            'description' => ['type' => ['string', 'null']],
+            'central_question' => ['type' => ['string', 'null']],
+            'order' => ['type' => 'integer'],
+            'target_date' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'target_year' => ['type' => ['integer', 'null']],
+            'target_quarter' => ['type' => ['integer', 'null'], 'description' => '1–4.'],
+            'status' => ['type' => ['string', 'null'], 'description' => 'planned|in_progress|reached|missed|cancelled.'],
+            'status_label' => ['type' => ['string', 'null']],
+            'reached_at' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ]];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {milestone}. Sonst Liste {milestones,total,team_id}.',
+            'properties' => [
+                'milestones' => ['type' => 'array', 'items' => $item],
+                'milestone' => $item + ['description' => 'Nur bei Abfrage per id.'],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
+
+        return $meta;
     }
 }

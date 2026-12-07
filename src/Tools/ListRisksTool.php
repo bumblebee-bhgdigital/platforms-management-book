@@ -174,6 +174,62 @@ class ListRisksTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->riskMetadata('GET');
+        $meta = $this->riskMetadata('GET');
+        $riskProps = [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'management_book_id' => ['type' => ['integer', 'null']],
+            'number' => ['type' => ['string', 'null']],
+            'title' => ['type' => ['string', 'null']],
+            'description' => ['type' => ['string', 'null']],
+            'organization_entity_id' => ['type' => ['integer', 'null']],
+            'entity_name' => ['type' => ['string', 'null']],
+            'probability' => ['type' => ['integer', 'null'], 'description' => 'E 1–5.'],
+            'impact' => ['type' => ['integer', 'null'], 'description' => 'A 1–5.'],
+            'score' => ['type' => ['integer', 'null'], 'description' => 'E × A.'],
+            'level' => ['type' => ['string', 'null'], 'description' => 'Ampelstufe.'],
+            'level_label' => ['type' => ['string', 'null']],
+            'level_color' => ['type' => ['string', 'null']],
+            'level_guidance' => ['type' => ['string', 'null']],
+            'category' => ['type' => ['string', 'null']],
+            'measures_planned' => ['type' => ['string', 'null']],
+            'measures_implemented' => ['type' => ['string', 'null']],
+            'owner_user_id' => ['type' => ['integer', 'null']],
+            'owner_agent_id' => ['type' => ['integer', 'null']],
+            'due_date' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'status' => ['type' => ['string', 'null'], 'description' => 'open|monitored|treated|closed.'],
+            'status_label' => ['type' => ['string', 'null']],
+            'review_date' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {risk}. Sonst Liste {risks,total,team_id}; mit management_book_id zusätzlich risk_appetite und overview (Ampel-/Matrix-Überblick).',
+            'properties' => [
+                'risks' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => $riskProps]],
+                'risk' => ['type' => 'object', 'description' => 'Nur bei Abfrage per id.', 'properties' => $riskProps],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+                'risk_appetite' => ['type' => ['string', 'null'], 'description' => 'Nur mit management_book_id.'],
+                'risk_appetite_label' => ['type' => ['string', 'null']],
+                'overview' => ['type' => 'object', 'description' => 'Nur mit management_book_id: alle nicht geschlossenen Risiken des Books.', 'properties' => [
+                    'scope' => ['type' => 'string'],
+                    'by_level' => ['type' => 'object', 'description' => 'Anzahl je Ampelstufe.'],
+                    'unrated' => ['type' => 'integer'],
+                    'matrix' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'probability' => ['type' => 'integer'],
+                        'impact' => ['type' => 'integer'],
+                        'score' => ['type' => 'integer'],
+                        'level' => ['type' => 'string'],
+                        'count' => ['type' => 'integer'],
+                    ]]],
+                ]],
+            ],
+        ];
+
+        return $meta;
     }
 }

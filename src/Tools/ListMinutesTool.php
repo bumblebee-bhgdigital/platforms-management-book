@@ -36,6 +36,27 @@ class ListMinutesTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('minutes', 'GET');
         $meta['tags'] = ['management-book', 'meetings', 'minutes', 'get'];
+        $item = ['type' => 'object', 'properties' => [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'meeting_id' => ['type' => 'integer'],
+            'content' => ['type' => ['string', 'null'], 'description' => 'Protokolltext (Markdown).'],
+            'approved_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601; null = nicht freigegeben.'],
+            'approved_by' => ['type' => ['integer', 'null']],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ]];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {minutes}. Sonst Liste {minutes,total,team_id}.',
+            'properties' => [
+                'minutes' => ['type' => 'array', 'items' => $item, 'description' => 'In der Liste die Protokoll-Zeilen; bei id das einzelne Protokoll-Objekt.'],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
 
         return $meta;
     }

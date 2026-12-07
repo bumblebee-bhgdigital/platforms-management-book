@@ -36,6 +36,7 @@ class CreateAgendaItemTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('agenda_items', 'POST');
         $meta['tags'] = ['management-book', 'meetings', 'agenda_items', 'post'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

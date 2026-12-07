@@ -95,6 +95,40 @@ class ListFocusAreasTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('focus_areas', 'GET');
+        $meta = $this->toolMetadata('focus_areas', 'GET');
+        $faProps = [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'management_book_id' => ['type' => ['integer', 'null']],
+            'forecast_id' => ['type' => ['integer', 'null']],
+            'title' => ['type' => ['string', 'null']],
+            'description' => ['type' => ['string', 'null']],
+            'content' => ['type' => ['string', 'null'], 'description' => 'Nur bei Einzelabruf (id) gefüllt; in der Liste null.'],
+            'central_question_vision_images' => ['type' => ['string', 'null']],
+            'central_question_obstacles' => ['type' => ['string', 'null']],
+            'central_question_milestones' => ['type' => ['string', 'null']],
+            'order' => ['type' => 'integer'],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ];
+        $childItem = ['type' => 'object', 'description' => 'Strategie-Item (itemToArray: id, uuid, title, description, order, …; Meilensteine zusätzlich mit target_*/status).'];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {focus_area} (inkl. vision_images/obstacles/milestones). Sonst Liste {focus_areas,total,team_id}.',
+            'properties' => [
+                'focus_areas' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => $faProps]],
+                'focus_area' => ['type' => 'object', 'description' => 'Nur bei Abfrage per id.', 'properties' => $faProps + [
+                    'vision_images' => ['type' => 'array', 'items' => $childItem],
+                    'obstacles' => ['type' => 'array', 'items' => $childItem],
+                    'milestones' => ['type' => 'array', 'items' => $childItem],
+                ]],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
+
+        return $meta;
     }
 }

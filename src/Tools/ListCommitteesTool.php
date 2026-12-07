@@ -107,6 +107,55 @@ class ListCommitteesTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
+        $committeeProps = [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'management_book_id' => ['type' => ['integer', 'null']],
+            'organization_entity_id' => ['type' => ['integer', 'null'], 'description' => 'Knoten des Gremiums.'],
+            'organization_node' => ['type' => ['object', 'null'], 'properties' => [
+                'entity_id' => ['type' => 'integer'],
+                'name' => ['type' => ['string', 'null']],
+                'type' => ['type' => ['string', 'null']],
+                'url' => ['type' => ['string', 'null']],
+            ]],
+            'name' => ['type' => ['string', 'null']],
+            'description' => ['type' => ['string', 'null']],
+            'identity_source' => ['type' => 'string', 'description' => 'organization|book.'],
+            'type' => ['type' => ['string', 'null']],
+            'type_label' => ['type' => ['string', 'null']],
+            'cadence' => ['type' => ['string', 'null']],
+            'chair' => ['type' => ['object', 'null'], 'properties' => [
+                'name' => ['type' => ['string', 'null']],
+                'entity_id' => ['type' => ['integer', 'null']],
+                'user_id' => ['type' => ['integer', 'null']],
+                'source' => ['type' => ['string', 'null']],
+            ]],
+            'responsible_agent_id' => ['type' => ['integer', 'null']],
+            'signal_set_id' => ['type' => ['integer', 'null']],
+            'status' => ['type' => ['string', 'null'], 'description' => 'active|dormant|dissolved.'],
+            'status_label' => ['type' => ['string', 'null']],
+            'format' => ['type' => 'object', 'description' => 'Format-Beschreibung (bei id vollständig, sonst {key,name,question}).'],
+            'organization_nodes' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                'entity_id' => ['type' => 'integer'],
+                'entity_name' => ['type' => ['string', 'null']],
+            ]]],
+            'members' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                'name' => ['type' => ['string', 'null']],
+                'role' => ['type' => 'string', 'description' => 'chair|member|agent.'],
+                'role_label' => ['type' => ['string', 'null']],
+                'entity_id' => ['type' => ['integer', 'null']],
+                'user_id' => ['type' => ['integer', 'null']],
+                'agent_id' => ['type' => ['integer', 'null']],
+                'is_agent' => ['type' => 'boolean'],
+                'source' => ['type' => ['string', 'null']],
+            ]]],
+            'members_source' => ['type' => 'string', 'description' => 'organization|book.'],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ];
+
         return [
             'category' => 'query',
             'tags' => ['management-book', 'committees', 'list'],
@@ -115,6 +164,16 @@ class ListCommitteesTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Bei id nur {committee} (mit vollständigem format). Sonst Liste {committees,total,team_id}.',
+                'properties' => [
+                    'committees' => ['type' => 'array', 'description' => 'Sichtbare Gremien (Seite).', 'items' => ['type' => 'object', 'properties' => $committeeProps]],
+                    'committee' => ['type' => 'object', 'description' => 'Nur bei Abfrage per id.', 'properties' => $committeeProps],
+                    'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                    'team_id' => ['type' => 'integer'],
+                ],
+            ],
         ];
     }
 }

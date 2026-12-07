@@ -36,6 +36,7 @@ class UpdateDocumentTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('documents', 'PUT');
         $meta['tags'] = ['management-book', 'meetings', 'documents', 'put'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

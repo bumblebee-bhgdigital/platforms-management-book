@@ -34,6 +34,9 @@ class CreateMilestoneTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('milestones', 'POST');
+        $meta = $this->toolMetadata('milestones', 'POST');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

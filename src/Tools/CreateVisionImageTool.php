@@ -34,6 +34,9 @@ class CreateVisionImageTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('vision_images', 'POST');
+        $meta = $this->toolMetadata('vision_images', 'POST');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

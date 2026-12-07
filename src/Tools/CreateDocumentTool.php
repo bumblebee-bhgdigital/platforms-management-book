@@ -36,6 +36,7 @@ class CreateDocumentTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('documents', 'POST');
         $meta['tags'] = ['management-book', 'meetings', 'documents', 'post'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

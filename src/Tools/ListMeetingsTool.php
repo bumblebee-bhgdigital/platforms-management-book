@@ -126,6 +126,23 @@ class ListMeetingsTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
+        $meetingProps = [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'committee_id' => ['type' => ['integer', 'null']],
+            'title' => ['type' => ['string', 'null']],
+            'scheduled_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'duration_minutes' => ['type' => ['integer', 'null']],
+            'location' => ['type' => ['string', 'null']],
+            'external_calendar_ref' => ['type' => ['string', 'null']],
+            'status' => ['type' => ['string', 'null'], 'description' => 'planned|prepared|held|cancelled.'],
+            'status_label' => ['type' => ['string', 'null']],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ];
+
         return [
             'category' => 'query',
             'tags' => ['management-book', 'meetings', 'list'],
@@ -134,6 +151,16 @@ class ListMeetingsTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Bei id nur {meeting}. Bei next {meeting|null, team_id}. Sonst Liste {meetings,total,team_id}.',
+                'properties' => [
+                    'meetings' => ['type' => 'array', 'description' => 'Sichtbare Sitzungen (Seite).', 'items' => ['type' => 'object', 'properties' => $meetingProps]],
+                    'meeting' => ['type' => ['object', 'null'], 'description' => 'Nur bei id bzw. next.', 'properties' => $meetingProps],
+                    'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                    'team_id' => ['type' => 'integer'],
+                ],
+            ],
         ];
     }
 }

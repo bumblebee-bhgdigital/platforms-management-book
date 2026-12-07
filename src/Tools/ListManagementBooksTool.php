@@ -122,6 +122,33 @@ class ListManagementBooksTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
+        $bookProps = [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'title' => ['type' => 'string'],
+            'description' => ['type' => ['string', 'null']],
+            'status' => ['type' => ['string', 'null'], 'description' => 'draft|active|superseded|archived.'],
+            'status_label' => ['type' => ['string', 'null']],
+            'activated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'valid_from' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'valid_until' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'horizon_year' => ['type' => ['integer', 'null']],
+            'owner_user_id' => ['type' => ['integer', 'null']],
+            'responsible_agent_user_id' => ['type' => ['integer', 'null']],
+            'review_rhythm' => ['type' => ['string', 'null']],
+            'next_review_at' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'risk_appetite' => ['type' => ['string', 'null']],
+            'risk_appetite_label' => ['type' => ['string', 'null']],
+            'created_by_user_id' => ['type' => ['integer', 'null']],
+            'nodes' => ['type' => 'array', 'description' => 'Knoten, an denen das Book hängt.', 'items' => ['type' => 'object', 'properties' => [
+                'entity_id' => ['type' => 'integer'],
+                'entity_name' => ['type' => ['string', 'null']],
+            ]]],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ];
+
         return [
             'category' => 'query',
             'tags' => ['management-book', 'books', 'list'],
@@ -130,6 +157,18 @@ class ListManagementBooksTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Bei Angabe von id nur {book}. Sonst Liste {books,total,team_id}; mit entity_id+active_only zusätzlich entity_id und active_book.',
+                'properties' => [
+                    'books' => ['type' => 'array', 'description' => 'Sichtbare Books des Teams (Seite).', 'items' => ['type' => 'object', 'properties' => $bookProps]],
+                    'book' => ['type' => 'object', 'description' => 'Nur bei Abfrage per id.', 'properties' => $bookProps],
+                    'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                    'team_id' => ['type' => 'integer'],
+                    'entity_id' => ['type' => 'integer', 'description' => 'Nur mit entity_id + active_only.'],
+                    'active_book' => ['type' => ['object', 'null'], 'description' => 'Aktives Book am Knoten (nur mit entity_id + active_only).', 'properties' => $bookProps],
+                ],
+            ],
         ];
     }
 }

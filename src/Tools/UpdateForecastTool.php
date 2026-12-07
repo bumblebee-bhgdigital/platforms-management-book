@@ -86,6 +86,9 @@ class UpdateForecastTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('forecasts', 'PUT');
+        $meta = $this->toolMetadata('forecasts', 'PUT');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

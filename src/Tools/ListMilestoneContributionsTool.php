@@ -81,6 +81,33 @@ class ListMilestoneContributionsTool implements ToolContract, ToolMetadataContra
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('milestone_contributions', 'GET');
+        $meta = $this->toolMetadata('milestone_contributions', 'GET');
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'properties' => [
+                'contributions' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                    'contribution_id' => ['type' => 'integer'],
+                    'management_book_id' => ['type' => ['integer', 'null']],
+                    'milestone_id' => ['type' => 'integer'],
+                    'milestone' => ['type' => ['string', 'null'], 'description' => 'Titel des Meilensteins.'],
+                    'milestone_status' => ['type' => ['string', 'null']],
+                    'focus_area_id' => ['type' => ['integer', 'null']],
+                    'focus_area' => ['type' => ['string', 'null'], 'description' => 'Titel des Fokusraums.'],
+                    'target_year' => ['type' => ['integer', 'null']],
+                    'target_quarter' => ['type' => ['integer', 'null']],
+                    'weight' => ['type' => ['integer', 'null'], 'description' => 'Gewicht 1–100.'],
+                    'uuid' => ['type' => 'string'],
+                    'linkable_type' => ['type' => ['string', 'null'], 'description' => 'Morph-Alias des beitragenden Objekts.'],
+                    'linkable_id' => ['type' => ['integer', 'null']],
+                    'linkable_title' => ['type' => ['string', 'null']],
+                    'created_by_user_id' => ['type' => ['integer', 'null']],
+                    'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+                ]]],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
+
+        return $meta;
     }
 }

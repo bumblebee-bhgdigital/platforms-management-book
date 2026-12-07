@@ -34,6 +34,9 @@ class CreateObstacleTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('obstacles', 'POST');
+        $meta = $this->toolMetadata('obstacles', 'POST');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

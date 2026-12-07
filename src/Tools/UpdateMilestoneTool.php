@@ -34,6 +34,9 @@ class UpdateMilestoneTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('milestones', 'PUT');
+        $meta = $this->toolMetadata('milestones', 'PUT');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

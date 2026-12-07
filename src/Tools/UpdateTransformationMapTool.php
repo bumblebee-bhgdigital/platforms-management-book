@@ -126,6 +126,9 @@ class UpdateTransformationMapTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('transformation_map', 'PUT');
+        $meta = $this->toolMetadata('transformation_map', 'PUT');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

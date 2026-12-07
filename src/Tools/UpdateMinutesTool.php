@@ -36,6 +36,7 @@ class UpdateMinutesTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('minutes', 'PUT');
         $meta['tags'] = ['management-book', 'meetings', 'minutes', 'put'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

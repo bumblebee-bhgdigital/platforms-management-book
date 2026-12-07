@@ -36,6 +36,7 @@ class DeleteMeetingAttendeeTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('meeting_attendees', 'DELETE');
         $meta['tags'] = ['management-book', 'meetings', 'meeting_attendees', 'delete'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

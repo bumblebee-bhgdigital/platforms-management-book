@@ -36,6 +36,35 @@ class ListDocumentsTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('documents', 'GET');
         $meta['tags'] = ['management-book', 'meetings', 'documents', 'get'];
+        $item = ['type' => 'object', 'properties' => [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'meeting_id' => ['type' => 'integer'],
+            'agenda_item_id' => ['type' => ['integer', 'null']],
+            'title' => ['type' => ['string', 'null']],
+            'type' => ['type' => ['string', 'null']],
+            'files' => ['type' => 'array', 'description' => 'Verknüpfte Core-ContextFiles.', 'items' => ['type' => 'object', 'properties' => [
+                'reference_id' => ['type' => 'integer'],
+                'context_file_id' => ['type' => ['integer', 'null']],
+                'file_name' => ['type' => ['string', 'null']],
+                'mime_type' => ['type' => ['string', 'null']],
+                'file_size' => ['type' => ['integer', 'null']],
+            ]]],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ]];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {document}. Sonst Liste {documents,total,team_id}.',
+            'properties' => [
+                'documents' => ['type' => 'array', 'items' => $item],
+                'document' => $item + ['description' => 'Nur bei Abfrage per id.'],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
 
         return $meta;
     }

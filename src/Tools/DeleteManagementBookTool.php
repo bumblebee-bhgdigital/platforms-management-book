@@ -77,6 +77,7 @@ class DeleteManagementBookTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'destructive',
             'idempotent' => false,
+            'dry_run' => 'transactional',
         ];
     }
 }

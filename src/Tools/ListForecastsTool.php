@@ -98,6 +98,42 @@ class ListForecastsTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('forecasts', 'GET');
+        $meta = $this->toolMetadata('forecasts', 'GET');
+        $fProps = [
+            'id' => ['type' => 'integer'],
+            'uuid' => ['type' => 'string'],
+            'team_id' => ['type' => 'integer'],
+            'management_book_id' => ['type' => ['integer', 'null']],
+            'title' => ['type' => ['string', 'null']],
+            'target_date' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+            'target_year' => ['type' => ['integer', 'null']],
+            'current_version_id' => ['type' => ['integer', 'null']],
+            'current_version' => ['type' => ['integer', 'null'], 'description' => 'Versionsnummer der aktuellen Version.'],
+            'content' => ['type' => ['string', 'null'], 'description' => 'Nur bei include_content (Default true).'],
+            'created_by' => ['type' => ['integer', 'null']],
+            'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+            'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+        ];
+        $meta['output_schema'] = [
+            'type' => 'object',
+            'description' => 'Bei id nur {forecast} (mit include_versions zusätzlich versions[]). Sonst Liste {forecasts,total,team_id}.',
+            'properties' => [
+                'forecasts' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => $fProps]],
+                'forecast' => ['type' => 'object', 'description' => 'Nur bei Abfrage per id.', 'properties' => $fProps + [
+                    'versions' => ['type' => 'array', 'description' => 'Nur mit include_versions.', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'version' => ['type' => 'integer'],
+                        'change_note' => ['type' => ['string', 'null']],
+                        'content' => ['type' => ['string', 'null']],
+                        'created_by' => ['type' => ['integer', 'null']],
+                        'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO8601.'],
+                    ]]],
+                ]],
+                'total' => ['type' => 'integer', 'description' => 'Gesamtzahl vor Paginierung.'],
+                'team_id' => ['type' => 'integer'],
+            ],
+        ];
+
+        return $meta;
     }
 }

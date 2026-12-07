@@ -34,6 +34,9 @@ class DeleteObstacleTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('obstacles', 'DELETE');
+        $meta = $this->toolMetadata('obstacles', 'DELETE');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

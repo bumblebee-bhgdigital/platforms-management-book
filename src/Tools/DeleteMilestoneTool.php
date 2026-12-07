@@ -34,6 +34,9 @@ class DeleteMilestoneTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('milestones', 'DELETE');
+        $meta = $this->toolMetadata('milestones', 'DELETE');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

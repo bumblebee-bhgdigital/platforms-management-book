@@ -87,6 +87,7 @@ class UpdateMeetingTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'write',
             'idempotent' => true,
+            'dry_run' => 'transactional',
         ];
     }
 }

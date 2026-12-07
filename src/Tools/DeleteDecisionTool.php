@@ -36,6 +36,7 @@ class DeleteDecisionTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('decisions', 'DELETE');
         $meta['tags'] = ['management-book', 'meetings', 'decisions', 'delete'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

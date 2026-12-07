@@ -76,6 +76,9 @@ class UpdateRiskTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->riskMetadata('PUT');
+        $meta = $this->riskMetadata('PUT');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

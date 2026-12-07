@@ -36,6 +36,7 @@ class CreateMeetingAttendeeTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('meeting_attendees', 'POST');
         $meta['tags'] = ['management-book', 'meetings', 'meeting_attendees', 'post'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

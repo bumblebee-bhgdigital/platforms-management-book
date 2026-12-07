@@ -68,6 +68,9 @@ class DeleteForecastTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('forecasts', 'DELETE');
+        $meta = $this->toolMetadata('forecasts', 'DELETE');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

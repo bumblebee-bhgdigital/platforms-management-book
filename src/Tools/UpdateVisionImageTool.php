@@ -34,6 +34,9 @@ class UpdateVisionImageTool implements ToolContract, ToolMetadataContract
 
     public function getMetadata(): array
     {
-        return $this->toolMetadata('vision_images', 'PUT');
+        $meta = $this->toolMetadata('vision_images', 'PUT');
+        $meta['dry_run'] = 'transactional';
+
+        return $meta;
     }
 }

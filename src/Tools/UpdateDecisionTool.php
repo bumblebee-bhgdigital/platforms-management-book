@@ -36,6 +36,7 @@ class UpdateDecisionTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('decisions', 'PUT');
         $meta['tags'] = ['management-book', 'meetings', 'decisions', 'put'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }

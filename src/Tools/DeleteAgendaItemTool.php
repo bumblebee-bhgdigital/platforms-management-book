@@ -36,6 +36,7 @@ class DeleteAgendaItemTool implements ToolContract, ToolMetadataContract
     {
         $meta = $this->toolMetadata('agenda_items', 'DELETE');
         $meta['tags'] = ['management-book', 'meetings', 'agenda_items', 'delete'];
+        $meta['dry_run'] = 'transactional';
 
         return $meta;
     }
